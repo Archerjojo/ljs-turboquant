@@ -13,7 +13,10 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
-from turboquant.compressors import TurboQuantCompressorV2, TurboQuantCompressorMSE
+try:
+    from turboquant.compressors import TurboQuantCompressorV2, TurboQuantCompressorMSE
+except ImportError:
+    from compressors import TurboQuantCompressorV2, TurboQuantCompressorMSE
 
 MODEL_NAME = "Qwen/Qwen2.5-3B-Instruct"
 NEEDLE = "The secret project code name is AURORA-7749."
@@ -51,7 +54,7 @@ def main():
     model.eval()
     print(f"Loaded. GPU: {torch.cuda.memory_allocated() // 1024 // 1024} MB\n")
 
-    for target_tokens in [2048, 4096, 8192]:
+    for target_tokens in [2048, 4096, 8192, 16384]:
         prompt = build_prompt(tokenizer, target_tokens)
         inputs = tokenizer(prompt, return_tensors="pt", truncation=True, max_length=target_tokens + 256).to("cuda")
         seq_len = inputs["input_ids"].shape[1]
